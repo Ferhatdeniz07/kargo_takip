@@ -1,0 +1,135 @@
+@startuml
+skinparam classAttributeIconSize 0
+abstract class Kullanici {
+ - ad: String
++ getAd(): String
++ getRol(): Rol
++ kayitYetkisiVar(): boolean
+}
+class Gonderici {
++ getRol(): Rol
++ kayitYetkisiVar(): boolean
+}
+class Alici {
++ getRol(): Rol
++ kayitYetkisiVar(): boolean
+}
+class KargoGorevlisi {
++ getRol(): Rol
++ kayitYetkisiVar(): boolean
+}
+enum Rol {
+GONDERICI, ALICI, GOREVLI
+}
+class Adres {
+- il, ilce, detay: String
++ toString(): String
+}
+class Musteri {
+- ad, telefon: String
+- adres: Adres
++ getAdres(): Adres
+}
+class KargoBilgisi {
+- icerik: String
+- agirlik: double
+}
+enum KargoDurumu {
+KABUL_EDILDI, TRANSFERDE
+SUBEDE, DAGITIMDA, TESLIM_EDILDI
++ sonraki(): KargoDurumu
+}
+class KargoHareketi {
+- zaman: LocalDateTime
+- durum: KargoDurumu
+- konum, aciklama, gorevli: String
+}
+class Gonderi {
+- takipNo: String
+- gonderici, alici: Musteri
+- bilgi: KargoBilgisi
+- hareketler: List<KargoHareketi>
++ ilerlet(h): Gonderi
+}
+interface KargoDeposu {
++ bul(no): Gonderi
++ hepsi(): List<Gonderi>
++ kaydet(g): void
+}
+class DosyaKargoDeposu {
+- dosya: Path
+- kayitlar: Map<String,Gonderi>
++ kaydet(g): void
+}
+class KargoServisi {
+- depo: KargoDeposu
++ olustur(...): Gonderi
++ sorgula(no): Gonderi
++ guncelle(...): Gonderi
++ listele(k): List<Gonderi>
+}
+class GonderiMetni {
++ yaz(g): String
+}
+class KonsolUygulamasi {
+- servis: KargoServisi
++ baslat(): void
+}
+class SwingUygulamasi {
+- servis: KargoServisi
+- kullanici: Kullanici
+}
+class MusteriFormu {
++ oku(): Musteri
++ temizle(): void
+}
+class KargoTabloModeli {
+- veriler: List<Gonderi>
++ yenile(veriler): void
+}
+class Dogrulama {
++ metin(s,alan): String
++ telefon(s): String
+}
+class Main {
++ main(args): void
+}
+Kullanici <|-- Gonderici
+Kullanici <|-- Alici
+Kullanici <|-- KargoGorevlisi
+Kullanici --> Rol
+Musteri "1" *-- "1" Adres
+Gonderi "1" --> "2" Musteri : gonderici ve alici
+Gonderi "1" *-- "1" KargoBilgisi
+Gonderi "1" *-- "1..*" KargoHareketi
+KargoHareketi --> KargoDurumu
+KargoDeposu <|.. DosyaKargoDeposu
+DosyaKargoDeposu "1" o-- "0..*" Gonderi
+KargoServisi --> KargoDeposu
+KargoServisi ..> Kullanici : yetki
+KargoServisi ..> Gonderi
+KonsolUygulamasi --> KargoServisi
+SwingUygulamasi --> KargoServisi
+SwingUygulamasi --> Kullanici
+SwingUygulamasi *-- MusteriFormu
+SwingUygulamasi *-- KargoTabloModeli
+KargoTabloModeli --> Gonderi
+MusteriFormu ..> Musteri
+GonderiMetni ..> Gonderi
+KonsolUygulamasi ..> GonderiMetni
+SwingUygulamasi ..> GonderiMetni
+Main ..> DosyaKargoDeposu
+Main ..> KargoServisi
+Main ..> KonsolUygulamasi
+Main ..> SwingUygulamasi
+Musteri ..> Dogrulama
+Adres ..> Dogrulama
+Kullanici ..> Dogrulama
+KargoBilgisi ..> Dogrulama
+KargoHareketi ..> Dogrulama
+Gonderi ..> Dogrulama
+KargoServisi ..> Dogrulama
+JFrame <|-- SwingUygulamasi
+JPanel <|-- MusteriFormu
+AbstractTableModel <|-- KargoTabloModeli
+@enduml
